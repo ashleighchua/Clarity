@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clarity — Technical Documentation Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sidebar: #0F0F0F;
+      --sidebar-border: #1E1E1E;
+      --sidebar-text: #777777;
+      --sidebar-text-hover: #CCCCCC;
+      --sidebar-text-active: #FFFFFF;
+      --accent: #C97B2A;
+      --accent-hover: #D98E3F;
+      --accent-muted: rgba(201,123,42,0.12);
+      --bg: #F4EFE6;
+      --surface: #FFFFFF;
+      --border: #E2DDD4;
+      --text: #1A1714;
+      --text-muted: #8A8278;
+      --error-bg: #FEF2F2;
+      --error-border: #FECACA;
+      --error-text: #B91C1C;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 248px;
+      min-width: 248px;
+      background: var(--sidebar);
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 18px 24px;
+      scrollbar-width: none;
+    }
+    .sidebar::-webkit-scrollbar { display: none; }
+
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--sidebar-text-active);
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+    .logo em { color: var(--accent); font-style: normal; }
+
+    .tagline {
+      font-size: 10px;
+      color: #3A3A3A;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      font-weight: 500;
+      margin-bottom: 32px;
+    }
+
+    .divider { height: 1px; background: var(--sidebar-border); margin: 18px 0; }
+
+    .control-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+
+    .control-label {
+      font-size: 9.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: #3D3D3D;
+      padding-left: 2px;
+      margin-bottom: 2px;
+    }
+
+    .option {
+      padding: 7px 10px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      color: var(--sidebar-text);
+      cursor: pointer;
+      transition: all 0.12s ease;
+      border-left: 2px solid transparent;
+    }
+    .option:hover { color: var(--sidebar-text-hover); background: #181818; }
+    .option.active {
+      color: var(--sidebar-text-active);
+      background: #1A1A1A;
+      border-left-color: var(--accent);
+      padding-left: 8px;
+    }
+
+    /* Mode toggle */
+    .mode-toggle {
+      display: flex;
+      background: #191919;
+      border-radius: 7px;
+      padding: 3px;
+      gap: 2px;
+      margin-bottom: 28px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 7px 8px;
+      border: none;
+      background: transparent;
+      color: #555555;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .mode-btn.active { background: var(--accent); color: #FFFFFF; }
+
+    /* Toggle switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+    .toggle-row span { font-size: 12.5px; color: var(--sidebar-text); }
+
+    .switch { position: relative; display: inline-block; width: 34px; height: 19px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-slider {
+      position: absolute; inset: 0;
+      background: #2A2A2A; border-radius: 19px; cursor: pointer; transition: 0.2s;
+    }
+    .switch-slider::before {
+      content: ''; position: absolute;
+      width: 13px; height: 13px; left: 3px; top: 3px;
+      background: #555; border-radius: 50%; transition: 0.2s;
+    }
+    .switch input:checked + .switch-slider { background: var(--accent); }
+    .switch input:checked + .switch-slider::before { transform: translateX(15px); background: #FFF; }
+
+    /* ── Main ── */
+    .main {
+      flex: 1;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 36px 44px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .main-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .mode-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
+    }
+    .config-badge {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--border);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .config-badge span { color: var(--accent); font-weight: 600; }
+
+    textarea {
+      width: 100%;
+      min-height: 200px;
+      padding: 20px 22px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: #C0BAB2; }
+
+    .actions { display: flex; align-items: center; gap: 12px; }
+
+    .generate-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 26px;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 7px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .generate-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(201,123,42,0.3);
+    }
+    .generate-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .spinner {
+      width: 13px; height: 13px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #FFF;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-msg {
+      display: none;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+      padding: 11px 16px;
+      border-radius: 7px;
+      font-size: 13.5px;
+    }
+
+    /* ── Output Panel ── */
+    .output-panel {
+      display: none;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .output-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #FAFAF8;
+    }
+    .output-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.1px;
+      color: var(--accent);
+      background: var(--accent-muted);
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+    .toolbar-btns { display: flex; gap: 8px; }
+
+    .copy-btn, .reset-btn {
+      padding: 6px 14px;
+      border-radius: 5px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .copy-btn { background: var(--accent); color: #FFF; border: none; }
+    .copy-btn:hover { background: var(--accent-hover); }
+    .reset-btn { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+    .reset-btn:hover { border-color: var(--text-muted); color: var(--text); }
+
+    .output-content {
+      padding: 32px 36px;
+      max-width: 740px;
+    }
+    .output-content h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.3; margin-bottom: 18px; }
+    .output-content h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.4; margin: 30px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 7px; }
+    .output-content h3 { font-size: 1.05rem; font-weight: 600; margin: 22px 0 8px; }
+    .output-content p { line-height: 1.72; font-size: 14.5px; margin-bottom: 14px; }
+    .output-content ul, .output-content ol { margin: 8px 0 16px 22px; }
+    .output-content li { line-height: 1.7; margin-bottom: 5px; font-size: 14.5px; }
+    .output-content code { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; background: #F2EDE5; padding: 2px 6px; border-radius: 4px; }
+    .output-content pre { background: #F2EDE5; padding: 16px 20px; border-radius: 8px; margin: 16px 0; overflow-x: auto; }
+    .output-content pre code { background: none; padding: 0; }
+    .output-content blockquote { border-left: 3px solid var(--accent); padding-left: 16px; margin: 18px 0; color: var(--text-muted); font-style: italic; }
+    .output-content table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13.5px; }
+    .output-content th { background: #F4EFE6; font-weight: 600; text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+    .output-content td { padding: 9px 14px; border: 1px solid var(--border); vertical-align: top; }
+    .output-content strong { font-weight: 600; }
+    .output-content a { color: var(--accent); }
+    .output-content hr { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="logo">Cl<em>a</em>rity</div>
+    <div class="tagline">Documentation Studio</div>
+
+    <div class="mode-toggle">
+      <button class="mode-btn active" data-mode="generate">Generate</button>
+      <button class="mode-btn" data-mode="review">Review</button>
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">Document Type</div>
+      <div class="option active" data-group="docType" data-value="explanation">Explanation</div>
+      <div class="option" data-group="docType" data-value="how-to">How-to Guide</div>
+      <div class="option" data-group="docType" data-value="tutorial">Tutorial</div>
+      <div class="option" data-group="docType" data-value="reference">Reference</div>
+      <div class="option" data-group="docType" data-value="release-notes">Release Notes</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="control-group">
+      <div class="control-label">Audience</div>
+      <div class="option" data-group="audience" data-value="developer">Developer</div>
+      <div class="option active" data-group="audience" data-value="power-user">Power User</div>
+      <div class="option" data-group="audience" data-value="non-technical">Non-technical</div>
+      <div class="option" data-group="audience" data-value="executive">Executive</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="control-group">
+      <div class="control-label">Context</div>
+      <div class="option" data-group="context" data-value="internal">Internal</div>
+      <div class="option active" data-group="context" data-value="external">External</div>
+      <div class="option" data-group="context" data-value="api-docs">API Docs</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="control-group">
+      <div class="control-label">Tone</div>
+      <div class="option" data-group="tone" data-value="formal">Formal</div>
+      <div class="option active" data-group="tone" data-value="professional">Professional</div>
+      <div class="option" data-group="tone" data-value="conversational">Conversational</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="control-group">
+      <div class="control-label">Options</div>
+      <div class="toggle-row">
+        <span>Ask clarifying questions</span>
+        <label class="switch">
+          <input type="checkbox" id="askClarifying" />
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="main-header">
+      <div class="mode-label" id="modeLabel">Generate Mode</div>
+      <div class="config-badge">
+        <span id="badgeDocType">Explanation</span> · <span id="badgeAudience">Power User</span> · <span id="badgeContext">External</span>
+      </div>
+    </div>
+
+    <textarea
+      id="content"
+      placeholder="Paste your raw content here — product specs, feature descriptions, API details, or any technical information you want transformed into documentation."
+    ></textarea>
+
+    <div class="actions">
+      <button class="generate-btn" id="generateBtn">
+        <div class="spinner" id="spinner"></div>
+        <span class="btn-text">Generate Document</span>
+      </button>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <div class="output-panel" id="outputPanel">
+      <div class="output-toolbar">
+        <div class="output-badge" id="outputBadge">Generated</div>
+        <div class="toolbar-btns">
+          <button class="copy-btn" id="copyBtn">Copy Markdown</button>
+          <button class="reset-btn" id="resetBtn">New Document</button>
+        </div>
+      </div>
+      <div class="output-content" id="outputContent"></div>
+    </div>
+  </main>
+
+  <script>
+    const state = {
+      mode: 'generate',
+      docType: 'explanation',
+      audience: 'power-user',
+      context: 'external',
+      tone: 'professional',
+      askClarifying: false
+    };
+
+    const labels = {
+      docType: { 'explanation': 'Explanation', 'how-to': 'How-to Guide', 'tutorial': 'Tutorial', 'reference': 'Reference', 'release-notes': 'Release Notes' },
+      audience: { 'developer': 'Developer', 'power-user': 'Power User', 'non-technical': 'Non-technical', 'executive': 'Executive' },
+      context: { 'internal': 'Internal', 'external': 'External', 'api-docs': 'API Docs' }
+    };
+
+    function updateBadge() {
+      document.getElementById('badgeDocType').textContent = labels.docType[state.docType];
+      document.getElementById('badgeAudience').textContent = labels.audience[state.audience];
+      document.getElementById('badgeContext').textContent = labels.context[state.context];
+    }
+
+    document.querySelectorAll('.option[data-group]').forEach(el => {
+      el.addEventListener('click', function () {
+        const group = this.dataset.group;
+        state[group] = this.dataset.value;
+        document.querySelectorAll(`.option[data-group="${group}"]`).forEach(o => o.classList.remove('active'));
+        this.classList.add('active');
+        updateBadge();
+      });
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        state.mode = this.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const isReview = state.mode === 'review';
+        document.getElementById('modeLabel').textContent = isReview ? 'Review & Critique Mode' : 'Generate Mode';
+        document.getElementById('content').placeholder = isReview
+          ? 'Paste your existing document here to receive a structured review and critique.'
+          : 'Paste your raw content here — product specs, feature descriptions, API details, or any technical information you want transformed into documentation.';
+        document.querySelector('.btn-text').textContent = isReview ? 'Review Document' : 'Generate Document';
+        document.getElementById('outputBadge').textContent = isReview ? 'Review' : 'Generated';
+      });
+    });
+
+    document.getElementById('askClarifying').addEventListener('change', function () {
+      state.askClarifying = this.checked;
+    });
+
+    document.getElementById('generateBtn').addEventListener('click', async function () {
+      const content = document.getElementById('content').value.trim();
+      if (!content) { showError('Please paste some content first.'); return; }
+      setLoading(true);
+      hideError();
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content, ...state })
+        });
+        if (!res.ok) { const e = await res.json(); throw new Error(e.error || 'Something went wrong.'); }
+        const data = await res.json();
+        showOutput(data.output);
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    function setLoading(on) {
+      document.getElementById('generateBtn').disabled = on;
+      document.getElementById('spinner').style.display = on ? 'block' : 'none';
+      document.querySelector('.btn-text').textContent = on
+        ? (state.mode === 'review' ? 'Reviewing...' : 'Generating...')
+        : (state.mode === 'review' ? 'Review Document' : 'Generate Document');
+    }
+
+    let rawOutput = '';
+
+    function showOutput(markdown) {
+      rawOutput = markdown;
+      const sanitized = DOMPurify.sanitize(marked.parse(markdown));
+      document.getElementById('outputContent').innerHTML = sanitized;
+      const panel = document.getElementById('outputPanel');
+      panel.style.display = 'block';
+      setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorMsg');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function hideError() {
+      document.getElementById('errorMsg').style.display = 'none';
+    }
+
+    document.getElementById('copyBtn').addEventListener('click', function () {
+      navigator.clipboard.writeText(rawOutput).then(() => {
+        this.textContent = 'Copied!';
+        setTimeout(() => this.textContent = 'Copy Markdown', 1800);
+      });
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function () {
+      document.getElementById('outputPanel').style.display = 'none';
+      document.getElementById('content').value = '';
+      rawOutput = '';
+    });
+  </script>
+</body>
+</html>
